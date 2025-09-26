@@ -1,0 +1,51 @@
+/* You can add global styles to this file, and also import other style files */
+
+html, body { 
+  height: 100%; 
+  margin: 0; 
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f0f2f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Global Material Overrides for a modern look */
+.mat-mdc-card {
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.mat-mdc-form-field-wrapper {
+  padding-bottom: 0 !important;
+}
+
+.mat-mdc-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mat-mdc-header-cell {
+  font-weight: 600;
+  color: #333;
+  background-color: #eef2f6;
+}
+
+.mat-mdc-row:hover {
+  background-color: #f6f8fa;
+}
+
+.mat-mdc-button.mat-primary, .mat-mdc-raised-button.mat-primary {
+  background-color: #6200ee;
+  color: white;
+}
+
+.mat-mdc-button.mat-warn, .mat-mdc-raised-button.mat-warn {
+  background-color: #f44336;
+  color: white;
+}
