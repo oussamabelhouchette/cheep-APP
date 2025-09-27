@@ -24,7 +24,11 @@
 
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Type</mat-label>
-            <input matInput [(ngModel)]="form.type" name="type" required>
+            <mat-select [(ngModel)]="form.type" name="type" required>
+              <mat-option *ngFor="let animalType of animalTypes" [value]="animalType.name">
+                {{ animalType.name }}
+              </mat-option>
+            </mat-select>
             <mat-error>Type is required</mat-error>
           </mat-form-field>
 

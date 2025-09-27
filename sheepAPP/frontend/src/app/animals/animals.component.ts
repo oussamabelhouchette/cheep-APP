@@ -7,12 +7,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { Animal } from '../models/animal';
+import { AnimalType } from '../models/animal-type';
 import { AnimalService } from '../services/animal.service';
+import { AnimalTypeService } from '../services/animal-type.service';
 
 @Component({
   selector: 'app-animals',
@@ -26,6 +29,7 @@ import { AnimalService } from '../services/animal.service';
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatExpansionModule,
     MatTooltipModule,
     MatDatepickerModule,
@@ -36,18 +40,25 @@ import { AnimalService } from '../services/animal.service';
 })
 export class AnimalsComponent {
   private animalService = inject(AnimalService);
+  private animalTypeService = inject(AnimalTypeService);
 
   animals: Animal[] = [];
+  animalTypes: AnimalType[] = [];
   form: Animal = { name: '', type: '', birthDate: '', gender: '', weight: 0, healthStatus: 'Healthy' };
   selectedId: number | null = null;
   displayedColumns: string[] = ['id', 'name', 'type', 'birthDate', 'gender', 'weight', 'healthStatus', 'actions'];
 
   ngOnInit() {
     this.load();
+    this.loadAnimalTypes();
   }
 
   load() {
     this.animalService.getAll().subscribe(data => (this.animals = data));
+  }
+
+  loadAnimalTypes() {
+    this.animalTypeService.getAll().subscribe(data => (this.animalTypes = data));
   }
 
   edit(animal: Animal) {
