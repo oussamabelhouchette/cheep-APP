@@ -1,4 +1,7 @@
-com\example\backend\BackendApplication.class
 com\example\backend\repository\ProductRepository.class
+com\example\backend\controller\AnimalTypeController.class
 com\example\backend\controller\ProductController.class
+com\example\backend\BackendApplication.class
+com\example\backend\repository\AnimalTypeRepository.class
+com\example\backend\model\AnimalType.class
 com\example\backend\model\Product.class
