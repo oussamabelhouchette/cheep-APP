@@ -11,6 +11,38 @@ body {
   background-color: #f0f2f5;
 }
 
+/* RTL Support */
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] .mat-mdc-list-item .mat-icon {
+  margin-right: 0;
+  margin-left: 16px;
+}
+
+[dir="rtl"] .spacer {
+  flex: 1 1 auto;
+}
+
+[dir="rtl"] .search-actions {
+  justify-content: flex-end;
+}
+
+[dir="rtl"] .form-actions {
+  justify-content: flex-start;
+}
+
+[dir="rtl"] .gender-radio, [dir="rtl"] .health-radio, [dir="rtl"] .ownership-radio {
+  margin-right: 0;
+  margin-left: 16px;
+}
+
+/* Arabic font support */
+[lang="ar"] {
+  font-family: 'Cairo', 'Inter', Roboto, "Helvetica Neue", sans-serif;
+}
+
 * {
   box-sizing: border-box;
 }

@@ -1,0 +1,137 @@
+<div class="container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ 'births.title' | translate }}</mat-card-title>
+      <mat-card-subtitle>{{ 'births.subtitle' | translate }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Add Birth Form -->
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon>child_care</mat-icon>
+            Add New Birth
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <form (ngSubmit)="save()" #birthForm="ngForm">
+          <!-- Birth Information Section -->
+          <div class="section-title">
+            <mat-icon>child_care</mat-icon>
+            Birth Information
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Birth Date</mat-label>
+            <input matInput [matDatepicker]="picker" [(ngModel)]="form.birthDate" name="birthDate" required>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error>Birth date is required</mat-error>
+          </mat-form-field>
+
+          <!-- Animal Information Section -->
+          <div class="section-title">
+            <mat-icon>pets</mat-icon>
+            Animal Information
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Animal Type</mat-label>
+            <mat-select [(ngModel)]="form.animalType" name="animalType" required>
+              <mat-option *ngFor="let animalType of animalTypes" [value]="animalType.name">
+                {{ animalType.name }}
+              </mat-option>
+            </mat-select>
+            <mat-error>Animal type is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Age</mat-label>
+            <input matInput type="number" [(ngModel)]="form.animalAge" name="animalAge" required>
+            <span matSuffix> years</span>
+            <mat-error>Age is required</mat-error>
+          </mat-form-field>
+
+          <div class="gender-section">
+            <label class="gender-label">Gender</label>
+            <mat-radio-group [(ngModel)]="form.animalGender" name="animalGender" class="gender-radio-group">
+              <mat-radio-button value="Female" class="gender-radio">Female</mat-radio-button>
+              <mat-radio-button value="Male" class="gender-radio">Male</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="health-section">
+            <label class="health-label">Health Status</label>
+            <mat-radio-group [(ngModel)]="form.animalHealthStatus" name="animalHealthStatus" class="health-radio-group">
+              <mat-radio-button value="Healthy" class="health-radio">Healthy</mat-radio-button>
+              <mat-radio-button value="Not Healthy" class="health-radio">Not Healthy</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Weight</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="form.animalWeight" name="animalWeight" required>
+            <span matSuffix> kg</span>
+            <mat-error>Weight is required</mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="!birthForm.form.valid">
+              <mat-icon>add</mat-icon>
+              Add Birth Record
+            </button>
+            <button mat-button type="button" (click)="reset()">
+              <mat-icon>clear</mat-icon>
+              Reset
+            </button>
+          </div>
+        </form>
+      </mat-expansion-panel>
+
+      <!-- Births Table -->
+      <div class="table-container">
+        <mat-table [dataSource]="births" class="mat-elevation-z8">
+          <!-- ID Column -->
+          <ng-container matColumnDef="id">
+            <mat-header-cell *matHeaderCellDef>ID</mat-header-cell>
+            <mat-cell *matCellDef="let birth">{{ birth.id }}</mat-cell>
+          </ng-container>
+
+          <!-- Birth Date Column -->
+          <ng-container matColumnDef="birthDate">
+            <mat-header-cell *matHeaderCellDef>Birth Date</mat-header-cell>
+            <mat-cell *matCellDef="let birth">{{ birth.birthDate | date }}</mat-cell>
+          </ng-container>
+
+          <!-- Animal Barcode Column -->
+          <ng-container matColumnDef="animalBarcode">
+            <mat-header-cell *matHeaderCellDef>Animal Barcode</mat-header-cell>
+            <mat-cell *matCellDef="let birth">
+              <span class="barcode" *ngIf="birth.animalBarcode">{{ birth.animalBarcode }}</span>
+              <span *ngIf="!birth.animalBarcode">-</span>
+            </mat-cell>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+            <mat-cell *matCellDef="let birth">
+              <button mat-icon-button color="warn" (click)="remove(birth.id)" matTooltip="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+        </mat-table>
+
+        <div *ngIf="births.length === 0" class="no-data">
+          <mat-icon>child_care</mat-icon>
+          <p>No birth records found. Add your first birth record above!</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

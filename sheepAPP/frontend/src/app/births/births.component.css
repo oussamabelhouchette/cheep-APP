@@ -51,15 +51,52 @@ mat-expansion-panel {
   color: #3f51b5; /* Primary color */
 }
 
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin: 24px 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.section-title mat-icon {
+  color: #3f51b5;
+}
+
 .full-width {
   width: 100%;
   margin-bottom: 16px;
 }
 
+.gender-section, .health-section {
+  margin-bottom: 16px;
+}
+
+.gender-label, .health-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.875rem;
+}
+
+.gender-radio-group, .health-radio-group {
+  display: flex;
+  gap: 16px;
+}
+
+.gender-radio, .health-radio {
+  margin-right: 16px;
+}
+
 .form-actions {
   display: flex;
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 32px;
   justify-content: flex-end;
 }
 
@@ -85,6 +122,16 @@ mat-table {
 
 .mat-mdc-cell {
   padding: 12px 16px;
+}
+
+.barcode {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  color: #1976d2;
+  background-color: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.9rem;
 }
 
 .no-data {
@@ -125,5 +172,10 @@ mat-table {
   .form-actions {
     flex-direction: column;
     gap: 10px;
+  }
+
+  .gender-radio-group, .health-radio-group {
+    flex-direction: column;
+    gap: 8px;
   }
 }

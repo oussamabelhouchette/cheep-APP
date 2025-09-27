@@ -51,3 +51,15 @@ mat-toolbar span {
 .mat-icon-button {
   margin-inline-start: 8px;
 }
+
+/* Language selector positioning */
+app-language-selector {
+  margin-left: 16px;
+  margin-right: 8px;
+}
+
+/* RTL adjustments for language selector */
+[dir="rtl"] app-language-selector {
+  margin-left: 8px;
+  margin-right: 16px;
+}

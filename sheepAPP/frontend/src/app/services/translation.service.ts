@@ -1,0 +1,261 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+
+export interface Translation {
+  [key: string]: string;
+}
+
+export interface Translations {
+  [language: string]: Translation;
+}
+
+export type SupportedLanguage = 'en' | 'ar';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TranslationService {
+  private currentLanguageSubject = new BehaviorSubject<SupportedLanguage>('en');
+  public currentLanguage$ = this.currentLanguageSubject.asObservable();
+
+  private translations: Translations = {
+    en: {
+      // Navigation
+      'nav.animals': 'Animals',
+      'nav.animal-types': 'Animal Types',
+      'nav.births': 'Births',
+      
+      // Animals
+      'animals.title': 'Animal Management',
+      'animals.subtitle': 'Manage your farm animals',
+      'animals.add-new': 'Add New Animal',
+      'animals.search-filter': 'Search & Filter Animals',
+      'animals.edit-animal': 'Edit Animal',
+      'animals.animal-name': 'Animal Name',
+      'animals.type': 'Type',
+      'animals.age': 'Age',
+      'animals.gender': 'Gender',
+      'animals.ownership-type': 'Ownership Type',
+      'animals.weight': 'Weight',
+      'animals.health-status': 'Health Status',
+      'animals.barcode': 'Barcode',
+      'animals.actions': 'Actions',
+      'animals.female': 'Female',
+      'animals.male': 'Male',
+      'animals.owned': 'Owned',
+      'animals.purchased': 'Purchased',
+      'animals.healthy': 'Healthy',
+      'animals.sick': 'Sick',
+      'animals.injured': 'Injured',
+      'animals.add-animal': 'Add Animal',
+      'animals.update-animal': 'Update Animal',
+      'animals.cancel': 'Cancel',
+      'animals.edit': 'Edit',
+      'animals.delete': 'Delete',
+      'animals.search': 'Search',
+      'animals.clear': 'Clear',
+      'animals.no-data': 'No animals found. Add your first animal above!',
+      'animals.no-search-results': 'No animals found matching your search criteria',
+      'animals.required': 'is required',
+      'animals.years': 'years',
+      'animals.kg': 'kg',
+      
+      // Births
+      'births.title': 'Births',
+      'births.subtitle': 'Register new births and automatically create animal records',
+      'births.add-new': 'Add New Birth',
+      'births.birth-info': 'Birth Information',
+      'births.animal-info': 'Animal Information',
+      'births.birth-date': 'Birth Date',
+      'births.add-birth-record': 'Add Birth Record',
+      'births.reset': 'Reset',
+      'births.id': 'ID',
+      'births.animal-barcode': 'Animal Barcode',
+      'births.actions': 'Actions',
+      'births.delete': 'Delete',
+      'births.no-data': 'No birth records found. Add your first birth record above!',
+      
+      // Animal Types
+      'animal-types.title': 'Animal Types',
+      'animal-types.subtitle': 'Manage animal types and categories',
+      'animal-types.add-new': 'Add New Animal Type',
+      'animal-types.edit-type': 'Edit Animal Type',
+      'animal-types.name': 'Name',
+      'animal-types.add-type': 'Add Type',
+      'animal-types.update-type': 'Update Type',
+      'animal-types.cancel': 'Cancel',
+      'animal-types.edit': 'Edit',
+      'animal-types.delete': 'Delete',
+      'animal-types.no-data': 'No animal types found. Add your first type above!',
+      
+      // Common
+      'common.save': 'Save',
+      'common.cancel': 'Cancel',
+      'common.edit': 'Edit',
+      'common.delete': 'Delete',
+      'common.add': 'Add',
+      'common.update': 'Update',
+      'common.reset': 'Reset',
+      'common.search': 'Search',
+      'common.clear': 'Clear',
+      'common.required': 'Required',
+      'common.optional': 'Optional',
+      'common.yes': 'Yes',
+      'common.no': 'No',
+      'common.loading': 'Loading...',
+      'common.error': 'Error',
+      'common.success': 'Success',
+      
+      // Language
+      'language.english': 'English',
+      'language.arabic': 'العربية',
+      'language.select': 'Select Language'
+    },
+    ar: {
+      // Navigation
+      'nav.animals': 'الحيوانات',
+      'nav.animal-types': 'أنواع الحيوانات',
+      'nav.births': 'الولادات',
+      
+      // Animals
+      'animals.title': 'إدارة الحيوانات',
+      'animals.subtitle': 'إدارة حيوانات المزرعة',
+      'animals.add-new': 'إضافة حيوان جديد',
+      'animals.search-filter': 'البحث والفلترة',
+      'animals.edit-animal': 'تعديل الحيوان',
+      'animals.animal-name': 'اسم الحيوان',
+      'animals.type': 'النوع',
+      'animals.age': 'العمر',
+      'animals.gender': 'الجنس',
+      'animals.ownership-type': 'نوع الملكية',
+      'animals.weight': 'الوزن',
+      'animals.health-status': 'الحالة الصحية',
+      'animals.barcode': 'الباركود',
+      'animals.actions': 'الإجراءات',
+      'animals.female': 'أنثى',
+      'animals.male': 'ذكر',
+      'animals.owned': 'غنمي',
+      'animals.purchased': 'مشري',
+      'animals.healthy': 'صحي',
+      'animals.sick': 'مريض',
+      'animals.injured': 'مصاب',
+      'animals.add-animal': 'إضافة حيوان',
+      'animals.update-animal': 'تحديث الحيوان',
+      'animals.cancel': 'إلغاء',
+      'animals.edit': 'تعديل',
+      'animals.delete': 'حذف',
+      'animals.search': 'بحث',
+      'animals.clear': 'مسح',
+      'animals.no-data': 'لا توجد حيوانات. أضف أول حيوان أعلاه!',
+      'animals.no-search-results': 'لا توجد حيوانات تطابق معايير البحث',
+      'animals.required': 'مطلوب',
+      'animals.years': 'سنوات',
+      'animals.kg': 'كيلو',
+      
+      // Births
+      'births.title': 'الولادات',
+      'births.subtitle': 'تسجيل الولادات الجديدة وإنشاء سجلات الحيوانات تلقائياً',
+      'births.add-new': 'إضافة ولادة جديدة',
+      'births.birth-info': 'معلومات الولادة',
+      'births.animal-info': 'معلومات الحيوان',
+      'births.birth-date': 'تاريخ الولادة',
+      'births.add-birth-record': 'إضافة سجل الولادة',
+      'births.reset': 'إعادة تعيين',
+      'births.id': 'المعرف',
+      'births.animal-barcode': 'باركود الحيوان',
+      'births.actions': 'الإجراءات',
+      'births.delete': 'حذف',
+      'births.no-data': 'لا توجد سجلات ولادات. أضف أول سجل ولادة أعلاه!',
+      
+      // Animal Types
+      'animal-types.title': 'أنواع الحيوانات',
+      'animal-types.subtitle': 'إدارة أنواع وفئات الحيوانات',
+      'animal-types.add-new': 'إضافة نوع جديد',
+      'animal-types.edit-type': 'تعديل نوع الحيوان',
+      'animal-types.name': 'الاسم',
+      'animal-types.add-type': 'إضافة النوع',
+      'animal-types.update-type': 'تحديث النوع',
+      'animal-types.cancel': 'إلغاء',
+      'animal-types.edit': 'تعديل',
+      'animal-types.delete': 'حذف',
+      'animal-types.no-data': 'لا توجد أنواع حيوانات. أضف أول نوع أعلاه!',
+      
+      // Common
+      'common.save': 'حفظ',
+      'common.cancel': 'إلغاء',
+      'common.edit': 'تعديل',
+      'common.delete': 'حذف',
+      'common.add': 'إضافة',
+      'common.update': 'تحديث',
+      'common.reset': 'إعادة تعيين',
+      'common.search': 'بحث',
+      'common.clear': 'مسح',
+      'common.required': 'مطلوب',
+      'common.optional': 'اختياري',
+      'common.yes': 'نعم',
+      'common.no': 'لا',
+      'common.loading': 'جاري التحميل...',
+      'common.error': 'خطأ',
+      'common.success': 'نجح',
+      
+      // Language
+      'language.english': 'English',
+      'language.arabic': 'العربية',
+      'language.select': 'اختر اللغة'
+    }
+  };
+
+  public get currentLang(): SupportedLanguage {
+    return this.currentLanguageSubject.value;
+  }
+
+  public get isRTL(): boolean {
+    return this.currentLanguageSubject.value === 'ar';
+  }
+
+  constructor() {
+    // Load saved language from localStorage
+    const savedLang = localStorage.getItem('preferred-language') as SupportedLanguage;
+    if (savedLang && this.isValidLanguage(savedLang)) {
+      this.currentLanguageSubject.next(savedLang);
+    }
+  }
+
+  private isValidLanguage(lang: string): lang is SupportedLanguage {
+    return ['en', 'ar'].includes(lang);
+  }
+
+  public getSupportedLanguages(): { code: SupportedLanguage; name: string }[] {
+    return [
+      { code: 'en', name: this.translate('language.english') },
+      { code: 'ar', name: this.translate('language.arabic') }
+    ];
+  }
+
+  public setLanguage(language: SupportedLanguage): void {
+    console.log('Setting language to:', language);
+    this.currentLanguageSubject.next(language);
+    localStorage.setItem('preferred-language', language);
+    
+    // Update document direction and language
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    console.log('Language changed to:', language, 'Direction:', document.documentElement.dir);
+  }
+
+  public translate(key: string, params?: Record<string, string>): string {
+    const translation = this.translations[this.currentLanguageSubject.value]?.[key] || key;
+    
+    if (params) {
+      return Object.keys(params).reduce((result, param) => {
+        return result.replace(`{{${param}}}`, params[param]);
+      }, translation);
+    }
+    
+    return translation;
+  }
+
+  public getCurrentLanguage(): SupportedLanguage {
+    return this.currentLanguageSubject.value;
+  }
+}

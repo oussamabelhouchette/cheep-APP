@@ -18,6 +18,8 @@ import { Animal } from '../models/animal';
 import { AnimalType } from '../models/animal-type';
 import { AnimalService } from '../services/animal.service';
 import { AnimalTypeService } from '../services/animal-type.service';
+import { TranslationService } from '../services/translation.service';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'app-animals',
@@ -37,7 +39,8 @@ import { AnimalTypeService } from '../services/animal-type.service';
     MatTooltipModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatPaginatorModule
+    MatPaginatorModule,
+    TranslatePipe
   ],
   templateUrl: './animals.component.html',
   styleUrl: './animals.component.css'
@@ -45,6 +48,7 @@ import { AnimalTypeService } from '../services/animal-type.service';
 export class AnimalsComponent {
   private animalService = inject(AnimalService);
   private animalTypeService = inject(AnimalTypeService);
+  public translationService = inject(TranslationService);
 
   animals: Animal[] = [];
   filteredAnimals: Animal[] = [];

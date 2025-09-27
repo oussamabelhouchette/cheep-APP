@@ -1,6 +1,7 @@
 <mat-toolbar color="primary">
   <span>Animal Farm Management Platform</span>
   <span class="spacer"></span>
+  <app-language-selector></app-language-selector>
   <button mat-icon-button>
     <mat-icon>agriculture</mat-icon>
   </button>
@@ -10,24 +11,25 @@
   <mat-sidenav #drawer class="sidenav" fixedInViewport
       [attr.role]="'navigation'"
       mode="side" opened="true">
-    <mat-toolbar>Farm Management</mat-toolbar>
+    <mat-toolbar>Animal Farm Management</mat-toolbar>
     <mat-nav-list>
       <a mat-list-item routerLink="/" routerLinkActive="active">
         <mat-icon matListItemIcon>pets</mat-icon>
-        <span matListItemTitle>Animals</span>
+        <span matListItemTitle>{{ 'nav.animals' | translate }}</span>
       </a>
       <a mat-list-item routerLink="/animal-types" routerLinkActive="active">
         <mat-icon matListItemIcon>category</mat-icon>
-        <span matListItemTitle>Animal Types</span>
+        <span matListItemTitle>{{ 'nav.animal-types' | translate }}</span>
       </a>
-      <a mat-list-item routerLink="/feeds" routerLinkActive="active">
-        <mat-icon matListItemIcon>local_dining</mat-icon>
-        <span matListItemTitle>Feeds</span>
+      <a mat-list-item routerLink="/births" routerLinkActive="active">
+        <mat-icon matListItemIcon>child_care</mat-icon>
+        <span matListItemTitle>{{ 'nav.births' | translate }}</span>
       </a>
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>
     <div class="content">
+      <app-debug-translations></app-debug-translations>
       <router-outlet></router-outlet>
       </div>
   </mat-sidenav-content>
