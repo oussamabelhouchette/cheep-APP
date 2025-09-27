@@ -13,6 +13,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Animal } from '../models/animal';
 import { AnimalType } from '../models/animal-type';
 import { AnimalService } from '../services/animal.service';
@@ -35,7 +36,8 @@ import { AnimalTypeService } from '../services/animal-type.service';
     MatExpansionModule,
     MatTooltipModule,
     MatDatepickerModule,
-    MatNativeDateModule
+    MatNativeDateModule,
+    MatPaginatorModule
   ],
   templateUrl: './animals.component.html',
   styleUrl: './animals.component.css'
@@ -45,10 +47,21 @@ export class AnimalsComponent {
   private animalTypeService = inject(AnimalTypeService);
 
   animals: Animal[] = [];
+  filteredAnimals: Animal[] = [];
   animalTypes: AnimalType[] = [];
   form: Animal = { name: '', type: '', age: 0, gender: 'Female', ownershipType: 'غنمي', weight: 0, healthStatus: 'Healthy' };
   selectedId: number | null = null;
   displayedColumns: string[] = ['id', 'barcode', 'name', 'type', 'age', 'gender', 'ownershipType', 'weight', 'healthStatus', 'actions'];
+  
+  // Search and pagination
+  searchFilters = {
+    barcode: '',
+    type: '',
+    ownershipType: ''
+  };
+  pageSize: number = 10;
+  pageIndex: number = 0;
+  totalItems: number = 0;
 
   ngOnInit() {
     this.load();
@@ -56,11 +69,56 @@ export class AnimalsComponent {
   }
 
   load() {
-    this.animalService.getAll().subscribe(data => (this.animals = data));
+    this.animalService.getAll().subscribe(data => {
+      this.animals = data;
+      this.applySearchAndPagination();
+    });
   }
 
   loadAnimalTypes() {
     this.animalTypeService.getAll().subscribe(data => (this.animalTypes = data));
+  }
+
+  search() {
+    this.animalService.search(this.searchFilters).subscribe(data => {
+      this.filteredAnimals = data;
+      this.totalItems = data.length;
+      this.pageIndex = 0;
+    });
+  }
+
+  clearSearch() {
+    this.searchFilters = {
+      barcode: '',
+      type: '',
+      ownershipType: ''
+    };
+    this.filteredAnimals = [...this.animals];
+    this.totalItems = this.animals.length;
+    this.pageIndex = 0;
+  }
+
+  applySearchAndPagination() {
+    this.filteredAnimals = [...this.animals];
+    this.totalItems = this.animals.length;
+    this.pageIndex = 0;
+  }
+
+  onPageChange(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+  }
+
+  get paginatedAnimals(): Animal[] {
+    const startIndex = this.pageIndex * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.filteredAnimals.slice(startIndex, endIndex);
+  }
+
+  hasActiveFilters(): boolean {
+    return !!(this.searchFilters.barcode.trim() || 
+              this.searchFilters.type.trim() || 
+              this.searchFilters.ownershipType.trim());
   }
 
   edit(animal: Animal) {
@@ -89,6 +147,8 @@ export class AnimalsComponent {
 
   remove(id: number | undefined) {
     if (!id) return;
-    this.animalService.delete(id).subscribe(() => this.load());
+    this.animalService.delete(id).subscribe(() => {
+      this.load();
+    });
   }
 }

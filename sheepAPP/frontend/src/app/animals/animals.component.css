@@ -28,6 +28,69 @@ mat-card-content {
   padding: 24px;
 }
 
+.search-section {
+  margin-bottom: 24px;
+}
+
+.search-field {
+  width: 100%;
+  max-width: 300px;
+  margin-right: 16px;
+  margin-bottom: 16px;
+}
+
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.search-radio-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+}
+
+.search-radio-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.875rem;
+}
+
+.ownership-search-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+@media (max-width: 768px) {
+  .search-filters {
+    flex-direction: column;
+  }
+  
+  .search-field {
+    max-width: 100%;
+    margin-right: 0;
+  }
+  
+  .search-actions {
+    justify-content: center;
+  }
+}
+
 mat-expansion-panel {
   border-radius: 8px !important;
   margin-bottom: 24px;

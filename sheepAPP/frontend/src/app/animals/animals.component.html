@@ -6,6 +6,59 @@
     </mat-card-header>
 
     <mat-card-content>
+      <!-- Search Section -->
+      <div class="search-section">
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon>search</mat-icon>
+              Search & Filter Animals
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <div class="search-filters">
+            <!-- Barcode Search -->
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Barcode</mat-label>
+              <input matInput [(ngModel)]="searchFilters.barcode" placeholder="Enter barcode...">
+            </mat-form-field>
+
+            <!-- Type Search -->
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Type</mat-label>
+              <mat-select [(ngModel)]="searchFilters.type">
+                <mat-option value="">All Types</mat-option>
+                <mat-option *ngFor="let animalType of animalTypes" [value]="animalType.name">
+                  {{ animalType.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Ownership Type Search -->
+            <div class="search-radio-group">
+              <label class="search-radio-label">Ownership Type</label>
+              <mat-radio-group [(ngModel)]="searchFilters.ownershipType" class="ownership-search-radio-group">
+                <mat-radio-button value="">All</mat-radio-button>
+                <mat-radio-button value="غنمي">Owned</mat-radio-button>
+                <mat-radio-button value="مشري">Purchased</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            <!-- Search Actions -->
+            <div class="search-actions">
+              <button mat-raised-button color="primary" (click)="search()">
+                <mat-icon>search</mat-icon>
+                Search
+              </button>
+              <button mat-button (click)="clearSearch()">
+                <mat-icon>clear</mat-icon>
+                Clear
+              </button>
+            </div>
+          </div>
+        </mat-expansion-panel>
+      </div>
+
       <!-- Add/Edit Animal Form -->
       <mat-expansion-panel>
         <mat-expansion-panel-header>
@@ -82,7 +135,7 @@
 
       <!-- Animals Table -->
       <div class="table-container">
-        <mat-table [dataSource]="animals" class="mat-elevation-z8">
+        <mat-table [dataSource]="paginatedAnimals" class="mat-elevation-z8">
           <!-- ID Column -->
           <ng-container matColumnDef="id">
             <mat-header-cell *matHeaderCellDef>ID</mat-header-cell>
@@ -158,10 +211,22 @@
           <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
         </mat-table>
 
-        <div *ngIf="animals.length === 0" class="no-data">
+        <div *ngIf="filteredAnimals.length === 0" class="no-data">
           <mat-icon>pets</mat-icon>
-          <p>No animals found. Add your first animal above!</p>
+          <p *ngIf="hasActiveFilters()">No animals found matching your search criteria</p>
+          <p *ngIf="!hasActiveFilters()">No animals found. Add your first animal above!</p>
         </div>
+
+        <!-- Paginator -->
+        <mat-paginator 
+          *ngIf="totalItems > 0"
+          [length]="totalItems"
+          [pageSize]="pageSize"
+          [pageIndex]="pageIndex"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons>
+        </mat-paginator>
       </div>
     </mat-card-content>
   </mat-card>

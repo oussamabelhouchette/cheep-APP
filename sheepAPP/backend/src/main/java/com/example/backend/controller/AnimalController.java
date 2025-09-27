@@ -37,6 +37,24 @@ public class AnimalController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/search")
+    public List<Animal> search(@RequestParam(required = false) String barcode,
+                              @RequestParam(required = false) String type,
+                              @RequestParam(required = false) String ownershipType) {
+        // If all parameters are null or empty, return all animals
+        if ((barcode == null || barcode.trim().isEmpty()) &&
+            (type == null || type.trim().isEmpty()) &&
+            (ownershipType == null || ownershipType.trim().isEmpty())) {
+            return animalRepository.findAll();
+        }
+        
+        return animalRepository.findByFilters(
+            (barcode != null && !barcode.trim().isEmpty()) ? barcode.trim() : null,
+            (type != null && !type.trim().isEmpty()) ? type.trim() : null,
+            (ownershipType != null && !ownershipType.trim().isEmpty()) ? ownershipType.trim() : null
+        );
+    }
+
     @PostMapping
     public ResponseEntity<Animal> create(@RequestBody Animal animal) {
         // Barcode will be auto-generated in the entity constructor
