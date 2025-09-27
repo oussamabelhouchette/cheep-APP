@@ -1,9 +1,11 @@
 export interface Animal {
   id?: number;
+  barcode?: string; // Auto-generated, read-only
   name: string;
   type: string;
-  birthDate: string; // Using string for LocalDate from backend
-  gender: string;
+  age: number;
+  gender: string; // "Female" or "Male"
+  ownershipType: string; // "غنمي" (Owned) or "مشري" (Purchased)
   weight: number;
   healthStatus: string;
 }

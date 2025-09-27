@@ -33,16 +33,27 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Birth Date</mat-label>
-            <input matInput [matDatepicker]="picker" [(ngModel)]="form.birthDate" name="birthDate">
-            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
+            <mat-label>Age</mat-label>
+            <input matInput type="number" [(ngModel)]="form.age" name="age" required>
+            <span matSuffix> years</span>
+            <mat-error>Age is required</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Gender</mat-label>
-            <input matInput [(ngModel)]="form.gender" name="gender">
-          </mat-form-field>
+          <div class="gender-section">
+            <label class="gender-label">Gender</label>
+            <mat-radio-group [(ngModel)]="form.gender" name="gender" class="gender-radio-group">
+              <mat-radio-button value="Female" class="gender-radio">Female</mat-radio-button>
+              <mat-radio-button value="Male" class="gender-radio">Male</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="ownership-section">
+            <label class="ownership-label">Ownership Type</label>
+            <mat-radio-group [(ngModel)]="form.ownershipType" name="ownershipType" class="ownership-radio-group">
+              <mat-radio-button value="غنمي" class="ownership-radio">Owned</mat-radio-button>
+              <mat-radio-button value="مشري" class="ownership-radio">Purchased</mat-radio-button>
+            </mat-radio-group>
+          </div>
 
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Health Status</mat-label>
@@ -78,6 +89,14 @@
             <mat-cell *matCellDef="let animal">{{ animal.id }}</mat-cell>
           </ng-container>
 
+          <!-- Barcode Column -->
+          <ng-container matColumnDef="barcode">
+            <mat-header-cell *matHeaderCellDef>Barcode</mat-header-cell>
+            <mat-cell *matCellDef="let animal">
+              <span class="barcode">{{ animal.barcode }}</span>
+            </mat-cell>
+          </ng-container>
+
           <!-- Name Column -->
           <ng-container matColumnDef="name">
             <mat-header-cell *matHeaderCellDef>Name</mat-header-cell>
@@ -90,16 +109,24 @@
             <mat-cell *matCellDef="let animal">{{ animal.type }}</mat-cell>
           </ng-container>
 
-          <!-- Birth Date Column -->
-          <ng-container matColumnDef="birthDate">
-            <mat-header-cell *matHeaderCellDef>Birth Date</mat-header-cell>
-            <mat-cell *matCellDef="let animal">{{ animal.birthDate | date }}</mat-cell>
+          <!-- Age Column -->
+          <ng-container matColumnDef="age">
+            <mat-header-cell *matHeaderCellDef>Age</mat-header-cell>
+            <mat-cell *matCellDef="let animal">{{ animal.age }} years</mat-cell>
           </ng-container>
 
           <!-- Gender Column -->
           <ng-container matColumnDef="gender">
             <mat-header-cell *matHeaderCellDef>Gender</mat-header-cell>
             <mat-cell *matCellDef="let animal">{{ animal.gender }}</mat-cell>
+          </ng-container>
+
+          <!-- Ownership Type Column -->
+          <ng-container matColumnDef="ownershipType">
+            <mat-header-cell *matHeaderCellDef>Ownership Type</mat-header-cell>
+            <mat-cell *matCellDef="let animal">
+              <span class="ownership-type">{{ animal.ownershipType }}</span>
+            </mat-cell>
           </ng-container>
 
           <!-- Weight Column -->

@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -30,6 +31,7 @@ import { AnimalTypeService } from '../services/animal-type.service';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatRadioModule,
     MatExpansionModule,
     MatTooltipModule,
     MatDatepickerModule,
@@ -44,9 +46,9 @@ export class AnimalsComponent {
 
   animals: Animal[] = [];
   animalTypes: AnimalType[] = [];
-  form: Animal = { name: '', type: '', birthDate: '', gender: '', weight: 0, healthStatus: 'Healthy' };
+  form: Animal = { name: '', type: '', age: 0, gender: 'Female', ownershipType: 'غنمي', weight: 0, healthStatus: 'Healthy' };
   selectedId: number | null = null;
-  displayedColumns: string[] = ['id', 'name', 'type', 'birthDate', 'gender', 'weight', 'healthStatus', 'actions'];
+  displayedColumns: string[] = ['id', 'barcode', 'name', 'type', 'age', 'gender', 'ownershipType', 'weight', 'healthStatus', 'actions'];
 
   ngOnInit() {
     this.load();
@@ -67,7 +69,7 @@ export class AnimalsComponent {
   }
 
   reset() {
-    this.form = { name: '', type: '', birthDate: '', gender: '', weight: 0, healthStatus: 'Healthy' };
+    this.form = { name: '', type: '', age: 0, gender: 'Female', ownershipType: 'غنمي', weight: 0, healthStatus: 'Healthy' };
     this.selectedId = null;
   }
 
