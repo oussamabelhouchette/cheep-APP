@@ -24,8 +24,8 @@ import { TranslationService, SupportedLanguage } from '../../services/translatio
     
     <mat-menu #languageMenu="matMenu">
       <button mat-menu-item 
-              *ngFor="let lang of supportedLanguages" 
-              (click)="changeLanguage(lang.code)"
+              *ngFor="let lang of supportedLanguages; trackBy: trackByLang"
+              (click)="onLanguageClick(lang.code)"
               [class.selected]="translationService.getCurrentLanguage() === lang.code">
         <mat-icon *ngIf="translationService.getCurrentLanguage() === lang.code">check</mat-icon>
         <span>{{ lang.name }}</span>
@@ -48,12 +48,23 @@ export class LanguageSelectorComponent {
   public translationService = inject(TranslationService);
   
   public get supportedLanguages() {
-    return this.translationService.getSupportedLanguages();
+    const languages = this.translationService.getSupportedLanguages();
+    console.log('Supported languages:', languages);
+    return languages;
+  }
+
+  public trackByLang(index: number, lang: any): string {
+    return lang.code;
+  }
+
+  public onLanguageClick(language: SupportedLanguage): void {
+    console.log('Menu item clicked, language:', language);
+    this.changeLanguage(language);
   }
 
   public changeLanguage(language: SupportedLanguage): void {
-    console.log('Language selector: changing language to:', language);
+    console.log('Language selector: Changing language to:', language);
     this.translationService.setLanguage(language);
-    console.log('Language selector: language changed');
+    console.log('Language selector: Language changed successfully');
   }
 }

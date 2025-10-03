@@ -10,7 +10,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslationService } from './services/translation.service';
 import { LanguageSelectorComponent } from './components/language-selector/language-selector.component';
 import { TranslatePipe } from './pipes/translate.pipe';
-import { DebugTranslationsComponent } from './components/debug-translations/debug-translations.component';
 
 @Component({
   selector: 'app-root',
@@ -26,8 +25,7 @@ import { DebugTranslationsComponent } from './components/debug-translations/debu
     MatButtonModule,
     MatTooltipModule,
     LanguageSelectorComponent,
-    TranslatePipe,
-    DebugTranslationsComponent
+    TranslatePipe
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
@@ -47,6 +45,11 @@ export class AppComponent implements OnInit {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       console.log('App component: Language changed to', lang);
+      
+      // Force a small delay to ensure all components have updated
+      setTimeout(() => {
+        console.log('App component: Forcing additional update');
+      }, 50);
     });
   }
 }

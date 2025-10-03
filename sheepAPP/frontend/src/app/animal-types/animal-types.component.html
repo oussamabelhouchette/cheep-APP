@@ -1,8 +1,8 @@
 <div class="container">
   <mat-card>
     <mat-card-header>
-      <mat-card-title>Animal Types Management</mat-card-title>
-      <mat-card-subtitle>Create and manage different types of animals in your farm</mat-card-subtitle>
+      <mat-card-title>{{ 'animal-types.title' | translate }}</mat-card-title>
+      <mat-card-subtitle>{{ 'animal-types.subtitle' | translate }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -11,25 +11,25 @@
         <mat-expansion-panel-header>
           <mat-panel-title>
             <mat-icon>add</mat-icon>
-            {{ selectedId ? 'Edit Animal Type' : 'Add New Animal Type' }}
+            {{ selectedId ? ('animal-types.edit-type' | translate) : ('animal-types.add-new' | translate) }}
           </mat-panel-title>
         </mat-expansion-panel-header>
 
         <form (ngSubmit)="save()" #animalTypeForm="ngForm">
           <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Animal Type Name</mat-label>
+            <mat-label>{{ 'animal-types.type-name' | translate }}</mat-label>
             <input matInput [(ngModel)]="form.name" name="name" required>
-            <mat-error>Name is required</mat-error>
+            <mat-error>{{ 'common.name-required' | translate }}</mat-error>
           </mat-form-field>
 
           <div class="form-actions">
             <button mat-raised-button color="primary" type="submit" [disabled]="!animalTypeForm.form.valid">
               <mat-icon>{{ selectedId ? 'save' : 'add' }}</mat-icon>
-              {{ selectedId ? 'Update Animal Type' : 'Add Animal Type' }}
+              {{ selectedId ? ('animal-types.update-type' | translate) : ('animal-types.add-type' | translate) }}
             </button>
             <button mat-button type="button" (click)="reset()" *ngIf="selectedId">
               <mat-icon>cancel</mat-icon>
-              Cancel
+              {{ 'common.cancel' | translate }}
             </button>
           </div>
         </form>
@@ -40,24 +40,24 @@
         <mat-table [dataSource]="animalTypes" class="mat-elevation-z8">
           <!-- ID Column -->
           <ng-container matColumnDef="id">
-            <mat-header-cell *matHeaderCellDef>ID</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef>{{ 'animal-types.id' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let animalType">{{ animalType.id }}</mat-cell>
           </ng-container>
 
           <!-- Name Column -->
           <ng-container matColumnDef="name">
-            <mat-header-cell *matHeaderCellDef>Name</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef>{{ 'animal-types.type-name' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let animalType">{{ animalType.name }}</mat-cell>
           </ng-container>
 
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
-            <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef>{{ 'animal-types.actions' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let animalType">
-              <button mat-icon-button color="primary" (click)="edit(animalType)" matTooltip="Edit">
+              <button mat-icon-button color="primary" (click)="edit(animalType)" [matTooltip]="'common.edit' | translate">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button mat-icon-button color="warn" (click)="remove(animalType.id)" matTooltip="Delete">
+              <button mat-icon-button color="warn" (click)="remove(animalType.id)" [matTooltip]="'common.delete' | translate">
                 <mat-icon>delete</mat-icon>
               </button>
             </mat-cell>
@@ -69,7 +69,7 @@
 
         <div *ngIf="animalTypes.length === 0" class="no-data">
           <mat-icon>category</mat-icon>
-          <p>No animal types found. Add your first animal type above!</p>
+          <p>{{ 'animal-types.no-data' | translate }}</p>
         </div>
       </div>
     </mat-card-content>

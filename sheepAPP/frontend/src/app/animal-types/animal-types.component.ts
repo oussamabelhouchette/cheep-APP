@@ -11,6 +11,8 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AnimalType } from '../models/animal-type';
 import { AnimalTypeService } from '../services/animal-type.service';
+import { TranslationService } from '../services/translation.service';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
   selector: 'app-animal-types',
@@ -25,13 +27,15 @@ import { AnimalTypeService } from '../services/animal-type.service';
     MatFormFieldModule,
     MatInputModule,
     MatExpansionModule,
-    MatTooltipModule
+    MatTooltipModule,
+    TranslatePipe
   ],
   templateUrl: './animal-types.component.html',
   styleUrl: './animal-types.component.css'
 })
 export class AnimalTypesComponent {
   private animalTypeService = inject(AnimalTypeService);
+  public translationService = inject(TranslationService);
 
   animalTypes: AnimalType[] = [];
   form: AnimalType = { name: '' };

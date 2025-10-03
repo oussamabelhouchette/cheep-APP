@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, ApplicationRef } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Translation {
@@ -24,6 +24,8 @@ export class TranslationService {
       'nav.animals': 'Animals',
       'nav.animal-types': 'Animal Types',
       'nav.births': 'Births',
+      'nav.farm-management': 'Animal Farm Management',
+      'nav.farm-platform': 'Animal Farm Management Platform',
       
       // Animals
       'animals.title': 'Animal Management',
@@ -40,11 +42,13 @@ export class TranslationService {
       'animals.health-status': 'Health Status',
       'animals.barcode': 'Barcode',
       'animals.actions': 'Actions',
+      'animals.id': 'ID',
       'animals.female': 'Female',
       'animals.male': 'Male',
       'animals.owned': 'Owned',
       'animals.purchased': 'Purchased',
       'animals.healthy': 'Healthy',
+      'animals.not-healthy': 'Not Healthy',
       'animals.sick': 'Sick',
       'animals.injured': 'Injured',
       'animals.add-animal': 'Add Animal',
@@ -59,6 +63,9 @@ export class TranslationService {
       'animals.required': 'is required',
       'animals.years': 'years',
       'animals.kg': 'kg',
+      'animals.all-types': 'All Types',
+      'animals.all-ownership': 'All',
+      'animals.barcode-placeholder': 'Enter barcode...',
       
       // Births
       'births.title': 'Births',
@@ -80,13 +87,15 @@ export class TranslationService {
       'animal-types.subtitle': 'Manage animal types and categories',
       'animal-types.add-new': 'Add New Animal Type',
       'animal-types.edit-type': 'Edit Animal Type',
-      'animal-types.name': 'Name',
+      'animal-types.type-name': 'Type Name',
       'animal-types.add-type': 'Add Type',
       'animal-types.update-type': 'Update Type',
       'animal-types.cancel': 'Cancel',
       'animal-types.edit': 'Edit',
       'animal-types.delete': 'Delete',
       'animal-types.no-data': 'No animal types found. Add your first type above!',
+      'animal-types.id': 'ID',
+      'animal-types.actions': 'Actions',
       
       // Common
       'common.save': 'Save',
@@ -105,6 +114,10 @@ export class TranslationService {
       'common.loading': 'Loading...',
       'common.error': 'Error',
       'common.success': 'Success',
+      'common.name-required': 'Name is required',
+      'common.type-required': 'Type is required',
+      'common.age-required': 'Age is required',
+      'common.weight-required': 'Weight is required',
       
       // Language
       'language.english': 'English',
@@ -116,6 +129,8 @@ export class TranslationService {
       'nav.animals': 'الحيوانات',
       'nav.animal-types': 'أنواع الحيوانات',
       'nav.births': 'الولادات',
+      'nav.farm-management': 'إدارة مزارع الحيوانات',
+      'nav.farm-platform': 'منصة إدارة مزارع الحيوانات',
       
       // Animals
       'animals.title': 'إدارة الحيوانات',
@@ -132,11 +147,13 @@ export class TranslationService {
       'animals.health-status': 'الحالة الصحية',
       'animals.barcode': 'الباركود',
       'animals.actions': 'الإجراءات',
+      'animals.id': 'المعرف',
       'animals.female': 'أنثى',
       'animals.male': 'ذكر',
       'animals.owned': 'غنمي',
       'animals.purchased': 'مشري',
       'animals.healthy': 'صحي',
+      'animals.not-healthy': 'غير صحي',
       'animals.sick': 'مريض',
       'animals.injured': 'مصاب',
       'animals.add-animal': 'إضافة حيوان',
@@ -151,6 +168,9 @@ export class TranslationService {
       'animals.required': 'مطلوب',
       'animals.years': 'سنوات',
       'animals.kg': 'كيلو',
+      'animals.all-types': 'جميع الأنواع',
+      'animals.all-ownership': 'الكل',
+      'animals.barcode-placeholder': 'أدخل الباركود...',
       
       // Births
       'births.title': 'الولادات',
@@ -172,13 +192,15 @@ export class TranslationService {
       'animal-types.subtitle': 'إدارة أنواع وفئات الحيوانات',
       'animal-types.add-new': 'إضافة نوع جديد',
       'animal-types.edit-type': 'تعديل نوع الحيوان',
-      'animal-types.name': 'الاسم',
+      'animal-types.type-name': 'اسم النوع',
       'animal-types.add-type': 'إضافة النوع',
       'animal-types.update-type': 'تحديث النوع',
       'animal-types.cancel': 'إلغاء',
       'animal-types.edit': 'تعديل',
       'animal-types.delete': 'حذف',
       'animal-types.no-data': 'لا توجد أنواع حيوانات. أضف أول نوع أعلاه!',
+      'animal-types.id': 'المعرف',
+      'animal-types.actions': 'الإجراءات',
       
       // Common
       'common.save': 'حفظ',
@@ -197,6 +219,10 @@ export class TranslationService {
       'common.loading': 'جاري التحميل...',
       'common.error': 'خطأ',
       'common.success': 'نجح',
+      'common.name-required': 'الاسم مطلوب',
+      'common.type-required': 'النوع مطلوب',
+      'common.age-required': 'العمر مطلوب',
+      'common.weight-required': 'الوزن مطلوب',
       
       // Language
       'language.english': 'English',
@@ -213,7 +239,7 @@ export class TranslationService {
     return this.currentLanguageSubject.value === 'ar';
   }
 
-  constructor() {
+  constructor(private appRef: ApplicationRef) {
     // Load saved language from localStorage
     const savedLang = localStorage.getItem('preferred-language') as SupportedLanguage;
     if (savedLang && this.isValidLanguage(savedLang)) {
@@ -227,24 +253,39 @@ export class TranslationService {
 
   public getSupportedLanguages(): { code: SupportedLanguage; name: string }[] {
     return [
-      { code: 'en', name: this.translate('language.english') },
-      { code: 'ar', name: this.translate('language.arabic') }
+      { code: 'en', name: 'English' },
+      { code: 'ar', name: 'العربية' }
     ];
   }
 
   public setLanguage(language: SupportedLanguage): void {
-    console.log('Setting language to:', language);
+    console.log('Translation service: Setting language to:', language);
+    
+    // Update the language
     this.currentLanguageSubject.next(language);
     localStorage.setItem('preferred-language', language);
     
     // Update document direction and language
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-    console.log('Language changed to:', language, 'Direction:', document.documentElement.dir);
+    
+    console.log('Translation service: Document updated - lang:', document.documentElement.lang, 'dir:', document.documentElement.dir);
+    
+    // Force change detection multiple times to ensure all components update
+    setTimeout(() => {
+      this.appRef.tick();
+      console.log('Translation service: Change detection triggered');
+    }, 0);
+    
+    setTimeout(() => {
+      this.appRef.tick();
+      console.log('Translation service: Second change detection triggered');
+    }, 10);
   }
 
   public translate(key: string, params?: Record<string, string>): string {
-    const translation = this.translations[this.currentLanguageSubject.value]?.[key] || key;
+    const currentLang = this.currentLanguageSubject.value;
+    const translation = this.translations[currentLang]?.[key] || key;
     
     if (params) {
       return Object.keys(params).reduce((result, param) => {

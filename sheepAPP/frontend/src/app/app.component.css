@@ -4,6 +4,8 @@
 
 .sidenav-container {
   height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
+  overflow: hidden;
   background-color: #f0f2f5; /* Match body background */
 }
 
@@ -33,7 +35,9 @@
 
 .content {
   padding: 24px;
-  min-height: calc(100vh - 64px);
+  height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
   background-color: #f0f2f5;
 }
 
@@ -62,4 +66,42 @@ app-language-selector {
 [dir="rtl"] app-language-selector {
   margin-left: 8px;
   margin-right: 16px;
+}
+
+/* Fix RTL layout shifting */
+[dir="rtl"] .sidenav-container {
+  direction: rtl;
+  width: 100%;
+}
+
+[dir="rtl"] .sidenav {
+  right: 0;
+  left: auto;
+  width: 240px;
+}
+
+[dir="rtl"] .mat-sidenav-content {
+  margin-left: 0;
+  margin-right: 240px;
+  width: calc(100% - 240px);
+  max-width: calc(100% - 240px);
+}
+
+[dir="rtl"] mat-toolbar {
+  direction: rtl;
+  width: 100%;
+}
+
+[dir="rtl"] .content {
+  direction: rtl;
+  width: 100%;
+  max-width: 100%;
+}
+
+[dir="rtl"] .mat-nav-list {
+  direction: rtl;
+}
+
+[dir="rtl"] .mat-nav-list .mat-list-item {
+  direction: rtl;
 }

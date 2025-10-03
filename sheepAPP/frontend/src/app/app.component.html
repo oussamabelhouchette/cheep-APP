@@ -1,5 +1,5 @@
 <mat-toolbar color="primary">
-  <span>Animal Farm Management Platform</span>
+  <span>{{ 'nav.farm-platform' | translate }}</span>
   <span class="spacer"></span>
   <app-language-selector></app-language-selector>
   <button mat-icon-button>
@@ -11,7 +11,7 @@
   <mat-sidenav #drawer class="sidenav" fixedInViewport
       [attr.role]="'navigation'"
       mode="side" opened="true">
-    <mat-toolbar>Animal Farm Management</mat-toolbar>
+    <mat-toolbar>{{ 'nav.farm-management' | translate }}</mat-toolbar>
     <mat-nav-list>
       <a mat-list-item routerLink="/" routerLinkActive="active">
         <mat-icon matListItemIcon>pets</mat-icon>
@@ -29,7 +29,6 @@
   </mat-sidenav>
   <mat-sidenav-content>
     <div class="content">
-      <app-debug-translations></app-debug-translations>
       <router-outlet></router-outlet>
       </div>
   </mat-sidenav-content>
