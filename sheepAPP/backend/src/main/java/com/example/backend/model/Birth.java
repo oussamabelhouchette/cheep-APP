@@ -17,6 +17,7 @@ public class Birth {
 
     private LocalDate birthDate;
     private String animalBarcode;
+    private String images; // JSON string of image URLs
     private LocalDateTime creationDate;
 
     // Default constructor
@@ -62,5 +63,13 @@ public class Birth {
 
     public void setCreationDate(LocalDateTime creationDate) {
         this.creationDate = creationDate;
+    }
+
+    public String getImages() {
+        return images;
+    }
+
+    public void setImages(String images) {
+        this.images = images;
     }
 }

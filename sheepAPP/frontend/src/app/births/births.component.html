@@ -30,6 +30,21 @@
             <mat-error>{{ 'births.birth-date' | translate }} {{ 'common.required' | translate }}</mat-error>
           </mat-form-field>
 
+          <!-- Image Upload Section -->
+          <div class="image-upload-section">
+            <label class="image-upload-label">{{ 'births.images' | translate }}</label>
+            <input type="file" #fileInput (change)="onFileSelected($event)" multiple accept="image/*" style="display: none;">
+            <div class="file-upload-container">
+              <button mat-raised-button type="button" (click)="fileInput.click()" class="upload-button">
+                <mat-icon>cloud_upload</mat-icon>
+                {{ 'births.upload-images' | translate }}
+              </button>
+              <span *ngIf="form.images && form.images.length > 0" class="file-count">
+                {{ form.images.length }} {{ 'births.files-selected' | translate }}
+              </span>
+            </div>
+          </div>
+
           <!-- Animal Information Section -->
           <div class="section-title">
             <mat-icon>pets</mat-icon>
@@ -46,12 +61,6 @@
             <mat-error>{{ 'animals.type' | translate }} {{ 'common.required' | translate }}</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>{{ 'animals.age' | translate }}</mat-label>
-            <input matInput type="number" [(ngModel)]="form.animalAge" name="animalAge" required>
-            <span matSuffix> {{ 'animals.years' | translate }}</span>
-            <mat-error>{{ 'animals.age' | translate }} {{ 'common.required' | translate }}</mat-error>
-          </mat-form-field>
 
           <div class="gender-section">
             <label class="gender-label">{{ 'animals.gender' | translate }}</label>
@@ -113,10 +122,26 @@
             </mat-cell>
           </ng-container>
 
+          <!-- Images Column -->
+          <ng-container matColumnDef="images">
+            <mat-header-cell *matHeaderCellDef>{{ 'births.images' | translate }}</mat-header-cell>
+            <mat-cell *matCellDef="let birth">
+              <div class="image-thumbnails" *ngIf="getImageThumbnail(birth.images); else noImages">
+                <img [src]="getImageThumbnail(birth.images)" alt="Thumbnail" class="thumbnail-image">
+              </div>
+              <ng-template #noImages>
+                <span class="no-images">-</span>
+              </ng-template>
+            </mat-cell>
+          </ng-container>
+
           <!-- Actions Column -->
           <ng-container matColumnDef="actions">
             <mat-header-cell *matHeaderCellDef>{{ 'births.actions' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let birth">
+              <button mat-icon-button color="primary" (click)="navigateToAnimalProfile(birth)" [matTooltip]="'births.view-profile' | translate">
+                <mat-icon>visibility</mat-icon>
+              </button>
               <button mat-icon-button color="warn" (click)="remove(birth.id)" [matTooltip]="'births.delete' | translate">
                 <mat-icon>delete</mat-icon>
               </button>

@@ -52,14 +52,15 @@ export class BirthsComponent {
   animalTypes: AnimalType[] = [];
   form: BirthCreateRequest = {
     birthDate: '',
+    images: [],
     animalType: '',
-    animalAge: 0,
+    animalAge: 0, // Will be calculated automatically
     animalGender: 'Female',
     animalWeight: 0,
     animalHealthStatus: 'Healthy'
   };
   selectedId: number | null = null;
-  displayedColumns: string[] = ['id', 'birthDate', 'animalBarcode', 'actions'];
+  displayedColumns: string[] = ['id', 'birthDate', 'animalBarcode', 'images', 'actions'];
 
   ngOnInit() {
     this.load();
@@ -77,8 +78,9 @@ export class BirthsComponent {
   reset() {
     this.form = {
       birthDate: '',
+      images: [],
       animalType: '',
-      animalAge: 0,
+      animalAge: 0, // Will be calculated automatically
       animalGender: 'Female',
       animalWeight: 0,
       animalHealthStatus: 'Healthy'
@@ -87,6 +89,21 @@ export class BirthsComponent {
   }
 
   save() {
+    // Calculate age based on birth date
+    if (this.form.birthDate) {
+      const birthDate = new Date(this.form.birthDate);
+      const today = new Date();
+      const ageInYears = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      
+      // If the birth month hasn't occurred this year, subtract 1
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        this.form.animalAge = Math.max(0, ageInYears - 1);
+      } else {
+        this.form.animalAge = Math.max(0, ageInYears);
+      }
+    }
+    
     this.birthService.create(this.form).subscribe(() => {
       this.reset();
       this.load();
@@ -96,5 +113,29 @@ export class BirthsComponent {
   remove(id: number | undefined) {
     if (!id) return;
     this.birthService.delete(id).subscribe(() => this.load());
+  }
+
+  onFileSelected(event: any) {
+    const files = event.target.files;
+    if (files) {
+      this.form.images = Array.from(files);
+    }
+  }
+
+  getImageThumbnail(images: string | undefined): string | null {
+    if (!images) return null;
+    try {
+      const imageUrls = JSON.parse(images);
+      return imageUrls && imageUrls.length > 0 ? imageUrls[0] : null;
+    } catch {
+      return null;
+    }
+  }
+
+  navigateToAnimalProfile(birth: Birth) {
+    // For now, redirect to empty animal profile page
+    // Will be implemented later to show all original images
+    console.log('Navigate to animal profile for birth:', birth);
+    // TODO: Implement navigation to animal profile page
   }
 }
