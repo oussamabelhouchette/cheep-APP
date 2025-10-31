@@ -2,7 +2,8 @@ export interface Birth {
   id?: number;
   birthDate: string; // Using string for LocalDate from backend
   animalBarcode?: string;
-  images?: string; // JSON string of image URLs
+  images?: string; // JSON string of all image URLs
+  defaultImage?: string; // Path to default image for list display
   creationDate?: string; // Using string for LocalDateTime from backend
 }
 

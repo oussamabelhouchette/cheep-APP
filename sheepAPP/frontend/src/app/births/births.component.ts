@@ -19,6 +19,9 @@ import { BirthService } from '../services/birth.service';
 import { AnimalTypeService } from '../services/animal-type.service';
 import { TranslationService } from '../services/translation.service';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { MatDialog } from '@angular/material/dialog';
+import { ImageModalComponent, ImageModalData } from '../components/image-modal/image-modal.component';
+import { DefaultImageSelectorComponent, DefaultImageSelectorData } from '../components/default-image-selector/default-image-selector.component';
 
 @Component({
   selector: 'app-births',
@@ -47,6 +50,7 @@ export class BirthsComponent {
   private birthService = inject(BirthService);
   private animalTypeService = inject(AnimalTypeService);
   public translationService = inject(TranslationService);
+  private dialog = inject(MatDialog);
 
   births: Birth[] = [];
   animalTypes: AnimalType[] = [];
@@ -104,10 +108,18 @@ export class BirthsComponent {
       }
     }
     
-    this.birthService.create(this.form).subscribe(() => {
-      this.reset();
-      this.load();
-    });
+    // Check if there are images to upload
+    if (this.form.images && this.form.images.length > 0) {
+      this.birthService.createWithImages(this.form, this.form.images).subscribe(() => {
+        this.reset();
+        this.load();
+      });
+    } else {
+      this.birthService.create(this.form).subscribe(() => {
+        this.reset();
+        this.load();
+      });
+    }
   }
 
   remove(id: number | undefined) {
@@ -122,20 +134,109 @@ export class BirthsComponent {
     }
   }
 
-  getImageThumbnail(images: string | undefined): string | null {
-    if (!images) return null;
-    try {
-      const imageUrls = JSON.parse(images);
-      return imageUrls && imageUrls.length > 0 ? imageUrls[0] : null;
-    } catch {
-      return null;
+  getImageThumbnail(birth: Birth): string | null {
+    // Use defaultImage if available, otherwise parse from images JSON
+    if (birth.defaultImage) {
+      return `http://localhost:8080/uploads/${birth.defaultImage}`;
     }
+    
+    if (birth.images) {
+      try {
+        const imageData = JSON.parse(birth.images);
+        if (imageData.t && imageData.t.length > 0) {
+          // New compact format
+          return `http://localhost:8080/uploads/${imageData.t[0]}`;
+        } else if (imageData.thumbnail && imageData.thumbnail.length > 0) {
+          // Fallback for old format
+          return `http://localhost:8080/uploads/${imageData.thumbnail[0]}`;
+        }
+      } catch {
+        // If not JSON, treat as single image path
+        return `http://localhost:8080/uploads/${birth.images}`;
+      }
+    }
+    
+    return null;
   }
 
   navigateToAnimalProfile(birth: Birth) {
-    // For now, redirect to empty animal profile page
-    // Will be implemented later to show all original images
-    console.log('Navigate to animal profile for birth:', birth);
-    // TODO: Implement navigation to animal profile page
+    // Open modal with images
+    const modalData: ImageModalData = {
+      images: this.getImageList(birth.images),
+      title: this.translationService.translate('births.animal-images'),
+      animalBarcode: birth.animalBarcode || ''
+    };
+
+    this.dialog.open(ImageModalComponent, {
+      data: modalData,
+      width: '90vw',
+      maxWidth: '1200px',
+      height: '90vh',
+      maxHeight: '800px',
+      panelClass: 'image-modal-panel'
+    });
+  }
+
+  selectDefaultImage(birth: Birth) {
+    const imageList = this.getImageList(birth.images);
+    if (imageList.length <= 1) {
+      // No need to show selector if only one image
+      return;
+    }
+
+    const selectorData: DefaultImageSelectorData = {
+      images: imageList,
+      currentDefault: birth.defaultImage || imageList[0],
+      animalBarcode: birth.animalBarcode || ''
+    };
+
+    const dialogRef = this.dialog.open(DefaultImageSelectorComponent, {
+      data: selectorData,
+      width: '80vw',
+      maxWidth: '800px',
+      height: '80vh',
+      maxHeight: '600px',
+      panelClass: 'default-selector-panel'
+    });
+
+    dialogRef.afterClosed().subscribe(selectedImage => {
+      if (selectedImage && birth.id) {
+        this.updateDefaultImage(birth.id, selectedImage);
+      }
+    });
+  }
+
+  private updateDefaultImage(birthId: number, defaultImage: string) {
+    // Update the default image in the backend
+    this.birthService.updateDefaultImage(birthId, defaultImage).subscribe({
+      next: () => {
+        // Reload the births list to reflect the change
+        this.load();
+      },
+      error: (error) => {
+        console.error('Failed to update default image:', error);
+      }
+    });
+  }
+
+  getImageList(images: string | undefined): string[] {
+    if (!images) return [];
+    
+    try {
+      // Parse JSON to get all thumbnail images
+      const imageData = JSON.parse(images);
+      if (imageData.t && Array.isArray(imageData.t)) {
+        // New compact format
+        return imageData.t;
+      } else if (imageData.thumbnail && Array.isArray(imageData.thumbnail)) {
+        // Fallback for old format
+        return imageData.thumbnail;
+      }
+    } catch {
+      // If not JSON, treat as single image path
+      return [images];
+    }
+    
+    return [];
   }
 }

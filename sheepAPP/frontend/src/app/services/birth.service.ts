@@ -20,6 +20,29 @@ export class BirthService {
     return this.http.post<Birth>(this.baseUrl, birthRequest);
   }
 
+  createWithImages(birthRequest: BirthCreateRequest, files: File[]): Observable<Birth> {
+    const formData = new FormData();
+    
+    // Format the date properly for LocalDate parsing
+    const formattedRequest = {
+      ...birthRequest,
+      birthDate: birthRequest.birthDate // Keep as string, backend will parse it
+    };
+    
+    const birthDataJson = JSON.stringify(formattedRequest);
+    console.log('Sending birth data:', birthDataJson);
+    console.log('Sending files:', files);
+    
+    formData.append('birthData', birthDataJson);
+    
+    // Add files
+    files.forEach(file => {
+      formData.append('files', file);
+    });
+    
+    return this.http.post<Birth>(`${this.baseUrl}/with-images`, formData);
+  }
+
   update(id: number, birth: Birth): Observable<Birth> {
     return this.http.put<Birth>(`${this.baseUrl}/${id}`, birth);
   }
@@ -30,5 +53,15 @@ export class BirthService {
 
   getByAnimalBarcode(barcode: string): Observable<Birth[]> {
     return this.http.get<Birth[]>(`${this.baseUrl}/animal/${barcode}`);
+  }
+
+  updateDefaultImage(id: number, defaultImagePath: string): Observable<Birth> {
+    return this.http.put<Birth>(`${this.baseUrl}/${id}/default-image`, defaultImagePath);
+  }
+
+  testMultipart(): Observable<string> {
+    const formData = new FormData();
+    formData.append('test', 'Hello World');
+    return this.http.post<string>(`${this.baseUrl}/test-multipart`, formData);
   }
 }

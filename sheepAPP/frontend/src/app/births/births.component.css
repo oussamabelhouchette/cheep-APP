@@ -170,8 +170,8 @@ mat-table {
 }
 
 .image-thumbnails {
-  display: flex;
-  gap: 4px;
+  position: relative;
+  display: inline-block;
 }
 
 .thumbnail-image {
@@ -186,6 +186,24 @@ mat-table {
 
 .thumbnail-image:hover {
   transform: scale(1.1);
+}
+
+.image-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background-color: #3f51b5;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
 .no-images {

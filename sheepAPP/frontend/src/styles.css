@@ -101,6 +101,36 @@ body {
   font-family: 'Cairo', 'Inter', Roboto, "Helvetica Neue", sans-serif;
 }
 
+/* Image Modal Styles */
+.image-modal-panel {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.image-modal-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 12px !important;
+}
+
+.image-modal-panel .mat-mdc-dialog-surface {
+  border-radius: 12px !important;
+}
+
+/* Default Image Selector Styles */
+.default-selector-panel {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.default-selector-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 12px !important;
+}
+
+.default-selector-panel .mat-mdc-dialog-surface {
+  border-radius: 12px !important;
+}
+
 * {
   box-sizing: border-box;
 }

@@ -1,5 +1,6 @@
 package com.example.backend.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,7 +18,9 @@ public class Birth {
 
     private LocalDate birthDate;
     private String animalBarcode;
-    private String images; // JSON string of image URLs
+    @Column(columnDefinition = "TEXT") // Use TEXT for potentially long JSON strings
+    private String images; // JSON string of all image URLs
+    private String defaultImage; // Path to default/thumbnail image for list display
     private LocalDateTime creationDate;
 
     // Default constructor
@@ -71,5 +74,13 @@ public class Birth {
 
     public void setImages(String images) {
         this.images = images;
+    }
+
+    public String getDefaultImage() {
+        return defaultImage;
+    }
+
+    public void setDefaultImage(String defaultImage) {
+        this.defaultImage = defaultImage;
     }
 }

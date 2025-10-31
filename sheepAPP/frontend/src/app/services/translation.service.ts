@@ -78,6 +78,7 @@ export class TranslationService {
       'births.upload-images': 'Upload Images',
       'births.files-selected': 'files selected',
       'births.view-profile': 'View Animal Profile',
+      'births.animal-images': 'Animal Images',
       'births.add-birth-record': 'Add Birth Record',
       'births.reset': 'Reset',
       'births.id': 'ID',
@@ -122,6 +123,21 @@ export class TranslationService {
       'common.type-required': 'Type is required',
       'common.age-required': 'Age is required',
       'common.weight-required': 'Weight is required',
+      'common.close': 'Close',
+      
+        // Images
+        'images.zoom': 'Zoom',
+        'images.no-images': 'No Images',
+        'images.no-images-desc': 'No images available for this animal',
+        'images.showing': 'Showing',
+        'images.of': 'of',
+        'images.images': 'images',
+        'images.select-default': 'Select Default Image',
+        'images.select-default-desc': 'Choose which image should be displayed as thumbnail in the list',
+        'images.current-default': 'Current Default',
+        'images.selected': 'Selected',
+        'images.none': 'None',
+        'images.set-as-default': 'Set as Default',
       
       // Language
       'language.english': 'English',
@@ -187,6 +203,7 @@ export class TranslationService {
       'births.upload-images': 'رفع الصور',
       'births.files-selected': 'ملف محدد',
       'births.view-profile': 'عرض ملف الحيوان',
+      'births.animal-images': 'صور الحيوان',
       'births.add-birth-record': 'إضافة سجل الولادة',
       'births.reset': 'إعادة تعيين',
       'births.id': 'المعرف',
@@ -231,6 +248,21 @@ export class TranslationService {
       'common.type-required': 'النوع مطلوب',
       'common.age-required': 'العمر مطلوب',
       'common.weight-required': 'الوزن مطلوب',
+      'common.close': 'إغلاق',
+      
+      // Images
+      'images.zoom': 'تكبير',
+      'images.no-images': 'لا توجد صور',
+      'images.no-images-desc': 'لا توجد صور متاحة لهذا الحيوان',
+      'images.showing': 'عرض',
+      'images.of': 'من',
+      'images.images': 'صورة',
+      'images.select-default': 'اختيار الصورة الافتراضية',
+      'images.select-default-desc': 'اختر الصورة التي يجب عرضها كصورة مصغرة في القائمة',
+      'images.current-default': 'الافتراضية الحالية',
+      'images.selected': 'محدد',
+      'images.none': 'لا يوجد',
+      'images.set-as-default': 'تعيين كافتراضي',
       
       // Language
       'language.english': 'English',

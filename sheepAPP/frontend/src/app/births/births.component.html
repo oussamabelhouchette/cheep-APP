@@ -126,8 +126,11 @@
           <ng-container matColumnDef="images">
             <mat-header-cell *matHeaderCellDef>{{ 'births.images' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let birth">
-              <div class="image-thumbnails" *ngIf="getImageThumbnail(birth.images); else noImages">
-                <img [src]="getImageThumbnail(birth.images)" alt="Thumbnail" class="thumbnail-image">
+              <div class="image-thumbnails" *ngIf="getImageThumbnail(birth); else noImages">
+                <img [src]="getImageThumbnail(birth)" alt="Thumbnail" class="thumbnail-image">
+                <div class="image-count" *ngIf="getImageList(birth.images).length > 1">
+                  +{{ getImageList(birth.images).length - 1 }}
+                </div>
               </div>
               <ng-template #noImages>
                 <span class="no-images">-</span>
@@ -141,6 +144,12 @@
             <mat-cell *matCellDef="let birth">
               <button mat-icon-button color="primary" (click)="navigateToAnimalProfile(birth)" [matTooltip]="'births.view-profile' | translate">
                 <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button color="accent" 
+                      (click)="selectDefaultImage(birth)" 
+                      [matTooltip]="'images.select-default' | translate"
+                      [disabled]="!birth.images || getImageList(birth.images).length <= 1">
+                <mat-icon>star</mat-icon>
               </button>
               <button mat-icon-button color="warn" (click)="remove(birth.id)" [matTooltip]="'births.delete' | translate">
                 <mat-icon>delete</mat-icon>
