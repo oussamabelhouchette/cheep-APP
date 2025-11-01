@@ -20,7 +20,7 @@ export class BirthService {
     return this.http.post<Birth>(this.baseUrl, birthRequest);
   }
 
-  createWithImages(birthRequest: BirthCreateRequest, files: File[]): Observable<Birth> {
+  createWithImages(birthRequest: BirthCreateRequest, files: File[], defaultImageIndex: number = 0): Observable<Birth> {
     const formData = new FormData();
     
     // Format the date properly for LocalDate parsing
@@ -32,8 +32,10 @@ export class BirthService {
     const birthDataJson = JSON.stringify(formattedRequest);
     console.log('Sending birth data:', birthDataJson);
     console.log('Sending files:', files);
+    console.log('Default image index:', defaultImageIndex);
     
     formData.append('birthData', birthDataJson);
+    formData.append('defaultImageIndex', defaultImageIndex.toString());
     
     // Add files
     files.forEach(file => {

@@ -12,6 +12,9 @@ export interface ImageModalData {
   images: string[];
   title: string;
   animalBarcode: string;
+  isProcessing?: boolean;
+  readyCount?: number;
+  totalCount?: number;
 }
 
 @Component({
@@ -40,13 +43,18 @@ export interface ImageModalData {
       <div class="modal-content">
         <div *ngIf="data.images && data.images.length > 0; else noImages" class="image-gallery">
           <div class="image-grid">
-            <div *ngFor="let image of data.images; let i = index" class="image-item">
-              <img [src]="getImageUrl(image)" 
+            <div *ngFor="let image of data.images; let i = index" class="image-item" [class.loading-placeholder]="image === '__LOADING__'">
+              <div *ngIf="image === '__LOADING__'" class="loading-image-container">
+                <mat-icon class="spinning">sync</mat-icon>
+                <span class="loading-text">Processing...</span>
+              </div>
+              <img *ngIf="image !== '__LOADING__'" 
+                   [src]="getImageUrl(image)" 
                    [alt]="'Image ' + (i + 1)"
                    class="gallery-image"
                    (click)="openFullscreen(image)"
                    (error)="onImageError($event)">
-              <div class="image-overlay">
+              <div *ngIf="image !== '__LOADING__'" class="image-overlay">
                 <button mat-icon-button 
                         class="zoom-button"
                         (click)="openFullscreen(image)"
@@ -69,7 +77,16 @@ export interface ImageModalData {
 
       <div class="modal-footer" *ngIf="data.images && data.images.length > 0">
         <div class="image-counter">
-          {{ 'images.showing' | translate }} {{ data.images.length }} {{ 'images.of' | translate }} {{ data.images.length }} {{ 'images.images' | translate }}
+          <span *ngIf="data.isProcessing && data.readyCount !== undefined && data.totalCount !== undefined">
+            Showing {{ data.readyCount }} of {{ data.totalCount }} images 
+            <span class="processing-indicator">
+              <mat-icon class="spinning-small">sync</mat-icon>
+              {{ data.totalCount - data.readyCount }} processing...
+            </span>
+          </span>
+          <span *ngIf="!data.isProcessing || !data.readyCount">
+            {{ 'images.showing' | translate }} {{ getReadyImageCount() }} {{ 'images.images' | translate }}
+          </span>
         </div>
         <button mat-button (click)="close()">
           <mat-icon>close</mat-icon>
@@ -214,6 +231,59 @@ export interface ImageModalData {
     .image-counter {
       color: #666;
       font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .processing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #2196f3;
+      margin-left: 8px;
+    }
+    
+    .spinning-small {
+      animation: spin 1.5s linear infinite;
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-image-container {
+      width: 100%;
+      height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #f5f5f5;
+      border: 2px dashed #ccc;
+      border-radius: 12px;
+      color: #666;
+    }
+    
+    .loading-image-container mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #2196f3;
+      margin-bottom: 12px;
+    }
+    
+    .loading-text {
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .loading-placeholder {
+      opacity: 0.7;
     }
 
     @media (max-width: 768px) {
@@ -254,18 +324,27 @@ export class ImageModalComponent {
   ) {}
 
   getImageUrl(imagePath: string): string {
+    if (imagePath === '__LOADING__') {
+      return '';
+    }
     // Convert thumbnail path to medium size path
     const mediumPath = imagePath.replace('_thumbnail.jpg', '_medium.jpg');
     return `http://localhost:8080/uploads/${mediumPath}`;
   }
 
   getOriginalImageUrl(imagePath: string): string {
+    if (imagePath === '__LOADING__') {
+      return '';
+    }
     // Convert thumbnail path to original size path
     const originalPath = imagePath.replace('_thumbnail.jpg', '_original');
     return `http://localhost:8080/uploads/${originalPath}`;
   }
 
   openFullscreen(imagePath: string) {
+    if (imagePath === '__LOADING__') {
+      return; // Don't open loading placeholders
+    }
     // Open original size image in new tab
     const fullImageUrl = this.getOriginalImageUrl(imagePath);
     window.open(fullImageUrl, '_blank');
@@ -275,6 +354,10 @@ export class ImageModalComponent {
     // Handle image loading errors
     console.error('Failed to load image:', event.target.src);
     event.target.style.display = 'none';
+  }
+  
+  getReadyImageCount(): number {
+    return this.data.images.filter(img => img !== '__LOADING__').length;
   }
 
   close() {

@@ -43,6 +43,32 @@
                 {{ form.images.length }} {{ 'births.files-selected' | translate }}
               </span>
             </div>
+            
+            <!-- Image Previews with Default Selection -->
+            <div *ngIf="imagePreviews.length > 0" class="image-previews-container">
+              <p class="preview-instruction">{{ 'births.select-default-image' | translate }}</p>
+              <div class="image-previews-grid">
+                <div *ngFor="let preview of imagePreviews; let i = index" 
+                     class="image-preview-item"
+                     [class.selected-default]="preview.isDefault"
+                     (click)="selectDefaultImage(i)">
+                  <img [src]="preview.preview" alt="Preview {{i + 1}}" class="preview-image">
+                  <div class="preview-overlay">
+                    <div class="default-badge" *ngIf="preview.isDefault">
+                      <mat-icon>star</mat-icon>
+                      <span>{{ 'births.default' | translate }}</span>
+                    </div>
+                    <button mat-icon-button 
+                            class="remove-image-btn"
+                            (click)="removeImagePreview(i); $event.stopPropagation()"
+                            [matTooltip]="'births.remove-image' | translate">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                  <div class="preview-number">{{ i + 1 }}</div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Animal Information Section -->
@@ -126,14 +152,31 @@
           <ng-container matColumnDef="images">
             <mat-header-cell *matHeaderCellDef>{{ 'births.images' | translate }}</mat-header-cell>
             <mat-cell *matCellDef="let birth">
-              <div class="image-thumbnails" *ngIf="getImageThumbnail(birth); else noImages">
+              <div class="image-thumbnails" *ngIf="getImageThumbnail(birth); else noImagesOrLoading">
                 <img [src]="getImageThumbnail(birth)" alt="Thumbnail" class="thumbnail-image">
-                <div class="image-count" *ngIf="getImageList(birth.images).length > 1">
-                  +{{ getImageList(birth.images).length - 1 }}
+                <div class="image-count-badge" *ngIf="getImageList(birth.images).length > 1 || isProcessingImages(birth)">
+                  <span *ngIf="!isProcessingImages(birth)">+{{ getImageList(birth.images).length - 1 }}</span>
+                  <span *ngIf="isProcessingImages(birth)" class="processing-badge">
+                    {{ getReadyImageCount(birth) }}/{{ getExpectedImageCount(birth) }}
+                  </span>
                 </div>
               </div>
-              <ng-template #noImages>
-                <span class="no-images">-</span>
+              <ng-template #noImagesOrLoading>
+                <div *ngIf="isProcessingImages(birth)" class="image-processing">
+                  <div class="processing-content">
+                    <mat-icon class="spinning">sync</mat-icon>
+                    <div class="processing-info">
+                      <span class="processing-text">Processing images...</span>
+                      <span class="processing-subtext" *ngIf="getImageProgress(birth) as progress">
+                        {{ progress.ready }}/{{ progress.total }} ready ({{ progress.percentage }}%)
+                      </span>
+                      <span class="processing-subtext" *ngIf="!getImageProgress(birth)">
+                        Images will appear shortly
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <span *ngIf="!isProcessingImages(birth)" class="no-images">-</span>
               </ng-template>
             </mat-cell>
           </ng-container>
@@ -146,7 +189,7 @@
                 <mat-icon>visibility</mat-icon>
               </button>
               <button mat-icon-button color="accent" 
-                      (click)="selectDefaultImage(birth)" 
+                      (click)="openDefaultImageSelector(birth)" 
                       [matTooltip]="'images.select-default' | translate"
                       [disabled]="!birth.images || getImageList(birth.images).length <= 1">
                 <mat-icon>star</mat-icon>

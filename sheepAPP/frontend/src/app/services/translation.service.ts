@@ -79,13 +79,16 @@ export class TranslationService {
       'births.files-selected': 'files selected',
       'births.view-profile': 'View Animal Profile',
       'births.animal-images': 'Animal Images',
-      'births.add-birth-record': 'Add Birth Record',
-      'births.reset': 'Reset',
-      'births.id': 'ID',
-      'births.animal-barcode': 'Animal Barcode',
-      'births.actions': 'Actions',
-      'births.delete': 'Delete',
-      'births.no-data': 'No birth records found. Add your first birth record above!',
+        'births.add-birth-record': 'Add Birth Record',
+        'births.reset': 'Reset',
+        'births.id': 'ID',
+        'births.animal-barcode': 'Animal Barcode',
+        'births.actions': 'Actions',
+        'births.delete': 'Delete',
+        'births.no-data': 'No birth records found. Add your first birth record above!',
+        'births.select-default-image': 'Click on an image to set it as default (will be processed first)',
+        'births.default': 'Default',
+        'births.remove-image': 'Remove Image',
       
       // Animal Types
       'animal-types.title': 'Animal Types',
@@ -211,6 +214,9 @@ export class TranslationService {
       'births.actions': 'الإجراءات',
       'births.delete': 'حذف',
       'births.no-data': 'لا توجد سجلات ولادات. أضف أول سجل ولادة أعلاه!',
+      'births.select-default-image': 'انقر على صورة لتعيينها كافتراضية (سيتم معالجتها أولاً)',
+      'births.default': 'افتراضي',
+      'births.remove-image': 'إزالة الصورة',
       
       // Animal Types
       'animal-types.title': 'أنواع الحيوانات',

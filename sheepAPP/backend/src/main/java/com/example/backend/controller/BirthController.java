@@ -7,6 +7,7 @@ import com.example.backend.repository.AnimalRepository;
 import com.example.backend.repository.AnimalTypeRepository;
 import com.example.backend.repository.BirthRepository;
 import com.example.backend.service.ImageService;
+import com.example.backend.service.AsyncImageProcessingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +15,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 @RestController
 @RequestMapping("/api/births")
@@ -24,13 +29,23 @@ public class BirthController {
     private final AnimalRepository animalRepository;
     private final AnimalTypeRepository animalTypeRepository;
     private final ImageService imageService;
+    private final AsyncImageProcessingService asyncImageProcessingService;
     private final ObjectMapper objectMapper;
+    
+    // Dedicated executor for reading file bytes immediately (non-blocking)
+    private static final Executor fileReadingExecutor = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        t.setName("file-reading-" + t.getId());
+        return t;
+    });
 
-    public BirthController(BirthRepository birthRepository, AnimalRepository animalRepository, AnimalTypeRepository animalTypeRepository, ImageService imageService, ObjectMapper objectMapper) {
+    public BirthController(BirthRepository birthRepository, AnimalRepository animalRepository, AnimalTypeRepository animalTypeRepository, ImageService imageService, AsyncImageProcessingService asyncImageProcessingService, ObjectMapper objectMapper) {
         this.birthRepository = birthRepository;
         this.animalRepository = animalRepository;
         this.animalTypeRepository = animalTypeRepository;
         this.imageService = imageService;
+        this.asyncImageProcessingService = asyncImageProcessingService;
         this.objectMapper = objectMapper;
     }
 
@@ -84,15 +99,23 @@ public class BirthController {
     @PostMapping(value = "/with-images", consumes = "multipart/form-data")
     public ResponseEntity<Birth> createWithImages(
             @RequestParam("birthData") String birthDataJson,
-            @RequestParam("files") List<MultipartFile> files) {
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam(value = "defaultImageIndex", defaultValue = "0") int defaultImageIndex) {
         
         try {
             System.out.println("Received birth data JSON: " + birthDataJson);
             System.out.println("Received files count: " + (files != null ? files.size() : "null"));
+            System.out.println("Default image index: " + defaultImageIndex);
             
             if (files == null || files.isEmpty()) {
                 System.err.println("No files received");
                 return ResponseEntity.badRequest().build();
+            }
+            
+            // Validate default image index
+            if (defaultImageIndex < 0 || defaultImageIndex >= files.size()) {
+                System.err.println("Invalid default image index: " + defaultImageIndex);
+                defaultImageIndex = 0; // Default to first image
             }
             
             // Parse birth data from JSON string using ObjectMapper
@@ -116,19 +139,71 @@ public class BirthController {
             animal.setHealthStatus(request.getAnimalHealthStatus());
             
             Animal savedAnimal = animalRepository.save(animal);
-
-            // Process and store images
-            ImageSet imageSet = imageService.processAndStoreImages(files, "births", "birth_" + System.currentTimeMillis());
             
-            // Create the birth record with images
+            // Create the birth record immediately WITHOUT waiting for image processing
             Birth birth = new Birth();
             birth.setBirthDate(request.getBirthDate());
             birth.setAnimalBarcode(savedAnimal.getBarcode());
-            birth.setImages(imageService.createImagesJson(imageSet.getOriginalImages(), imageSet.getThumbnailImages(), imageSet.getMediumImages()));
-            birth.setDefaultImage(imageSet.getDefaultImage()); // Store default image for list display
+            // Set empty images initially - will be updated when async processing completes
+            birth.setImages("{}");
+            birth.setDefaultImage(null); // Will be set after async processing
 
             Birth savedBirth = birthRepository.save(birth);
+            
+            System.out.println("Birth record created with ID: " + savedBirth.getId());
+            System.out.println("Starting async processing for all " + files.size() + " images...");
+            
+            // Return response immediately - don't wait for file reading
+            // Read file bytes in background thread (non-blocking, but starts immediately)
+            final Long birthId = savedBirth.getId();
+            final int defaultIdx = defaultImageIndex;
+            
+            // Use dedicated executor to read bytes immediately in background
+            // This doesn't block the response, but reads while request is still active
+            fileReadingExecutor.execute(() -> {
+                try {
+                    List<FileData> fileDataList = new ArrayList<>();
+                    
+                    System.out.println("Background thread: Reading " + files.size() + " files...");
+                    
+                    for (MultipartFile file : files) {
+                        if (file == null || file.isEmpty()) {
+                            continue;
+                        }
+                        
+                        try {
+                            // Read bytes immediately while request is still active
+                            byte[] fileBytes = file.getBytes();
+                            String originalFilename = file.getOriginalFilename();
+                            String contentType = file.getContentType();
+                            
+                            fileDataList.add(new FileData(fileBytes, originalFilename, contentType));
+                            System.out.println("Background thread: Read file: " + originalFilename + " (" + fileBytes.length + " bytes)");
+                        } catch (Exception e) {
+                            System.err.println("Error reading file bytes in background: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                    }
+                    
+                    if (fileDataList.isEmpty()) {
+                        System.err.println("No files were read successfully");
+                    } else {
+                        System.out.println("Background thread: Successfully read " + fileDataList.size() + " files, starting image processing...");
+                        
+                        // Process ALL images asynchronously using file data
+                        asyncImageProcessingService.processAllImagesFromBytes(
+                            birthId,
+                            fileDataList,
+                            defaultIdx
+                        );
+                    }
+                } catch (Exception ex) {
+                    System.err.println("Error in background file reading: " + ex.getMessage());
+                    ex.printStackTrace();
+                }
+            });
 
+            // Return response immediately - don't wait for file reading or processing
             return ResponseEntity.created(URI.create("/api/births/" + savedBirth.getId())).body(savedBirth);
             
         } catch (Exception e) {
@@ -210,5 +285,22 @@ public class BirthController {
                     ", animalHealthStatus='" + animalHealthStatus + '\'' +
                     '}';
         }
+    }
+    
+    // Helper class to store file data for async processing
+    public static class FileData {
+        private byte[] bytes;
+        private String originalFilename;
+        private String contentType;
+        
+        public FileData(byte[] bytes, String originalFilename, String contentType) {
+            this.bytes = bytes;
+            this.originalFilename = originalFilename;
+            this.contentType = contentType;
+        }
+        
+        public byte[] getBytes() { return bytes; }
+        public String getOriginalFilename() { return originalFilename; }
+        public String getContentType() { return contentType; }
     }
 }
